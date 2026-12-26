@@ -47,6 +47,8 @@ def add(src,item,dst):
  hub=get(HUB)
  check(esc(source) not in hub and ('>'+x('title')+'<') not in hub,'duplicate')
  home=get(HOME)
+ consent=re.search(r'<script\b[^>]*\bsrc="(/assets/consent\.js\?v=[a-zA-Z0-9._-]+)"',home)
+ check(consent is not None,'missing consent script')
  h=home[home.index('<body>'):home.index('<main')]
  f=home[home.index('<footer'):home.index('</nav><script',home.index('<nav class="mobile-nav"'))+6]
  head=home[home.index('<link rel="stylesheet"'):home.index('<script type="application/ld+json">')]
@@ -60,7 +62,7 @@ def add(src,item,dst):
 <script type="application/ld+json">{compact(ld).replace('<','&lt;')}</script></head>{h}<main id="main" class="wrap wire story">
 <a class="back" href="/novosti/">← Все новости связи</a><article><div class="when">{meta}</div><h1>{x("title")}</h1><p class="intro">{x("lead")}</p>{body}
 <aside><h2>Совет LIMMIT</h2><p>{x("advice")}</p><a href="{x("related")}">{x("link")} →</a></aside>
-<div class="ref">Редакция LIMMIT · <a href="{esc(source)}" rel="noopener noreferrer">Источник — {x("operator")}, {stamp(item["source_date"])}</a></div></article></main>{f}<script defer src="/assets/consent.js?v=cookies118"></script></body></html>'''
+<div class="ref">Редакция LIMMIT · <a href="{esc(source)}" rel="noopener noreferrer">Источник — {x("operator")}, {stamp(item["source_date"])}</a></div></article></main>{f}<script defer src="{consent.group(1)}"></script></body></html>'''
  put(key,article)
  row=f'<a class="storylink" href="{url}" data-source="{esc(source)}"><div><div class="when">{meta}</div><h2>{x("title")}</h2><p>{x("lead")}</p></div><span aria-hidden="true">↗</span></a>'
  mark='<!--news-list-->'
